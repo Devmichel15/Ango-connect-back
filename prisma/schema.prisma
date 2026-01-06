@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model Government {
+  id          Int              @id @default(autoincrement())
+  email       String           @unique
+  name        String
+  password    String
+  posts       GovernmentPost[] // relacionamento 1:N com GovernmentPost
+}
+
+model GovernmentPost {
+  id           Int        @id @default(autoincrement())
+  title        String
+  content      String
+  createdAt    DateTime   @default(now())
+  governmentId Int
+  government   Government @relation(fields: [governmentId], references: [id])
+}
