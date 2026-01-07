@@ -1,7 +1,7 @@
-import { prisma } from "../lib/prisma";
+import prisma from "../lib/prisma";
 import type { GovernmentPost, Government } from "../../generated/prisma/client";
 
-export const postService = {
+const postService = {
   // Criar novo post do governo
   async createPost(data: { title: string; content: string; governmentId: number }): Promise<GovernmentPost & { government: Government }> {
     const { title, content, governmentId } = data;
@@ -28,3 +28,5 @@ export const postService = {
     });
   },
 };
+
+export default postService;

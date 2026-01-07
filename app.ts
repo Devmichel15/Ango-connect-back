@@ -1,7 +1,9 @@
-import express from 'express';
-import type { Request, Response } from 'express';
-import cors from 'cors';
-import postRoutes from './src/routes/postRoutes';
+import express from "express";
+import type { Request, Response } from "express";
+import cors from "cors";
+import postRoutes from "./src/routes/postRoutes";
+import governmentRoutes from "./src/routes/governmentRoutes";
+import municipalityRoutes from "./src/routes/municipalityRoutes";
 
 const app = express();
 
@@ -13,5 +15,7 @@ app.get("/", (req: Request, res: Response): void => {
 });
 
 app.use("/posts", postRoutes);
+app.use("/governments", governmentRoutes);
+app.use("/municipalities", municipalityRoutes);
 
 export default app;

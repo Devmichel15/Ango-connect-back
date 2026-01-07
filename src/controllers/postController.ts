@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { postService } from "../services/postService";
+import postService from "../services/postService";
 
 // Criar post do governo
 export async function createPost(req: Request, res: Response): Promise<void> {

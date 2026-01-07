@@ -7,11 +7,13 @@ datasource db {
   provider = "postgresql"
 }
 model Government {
-  id          Int              @id @default(autoincrement())
-  email       String           @unique
-  name        String
-  password    String
-  posts       GovernmentPost[] // relacionamento 1:N com GovernmentPost
+  id             Int              @id @default(autoincrement())
+  email          String           @unique
+  name           String
+  password       String
+  createdAt      DateTime         @default(now()) // Adicionado para rastrear criação
+  posts          GovernmentPost[] // relacionamento 1:N com GovernmentPost
+  municipalities Municipality[]   // relacionamento 1:N com Municipality
 }
 
 model GovernmentPost {
@@ -19,6 +21,13 @@ model GovernmentPost {
   title        String
   content      String
   createdAt    DateTime   @default(now())
+  governmentId Int
+  government   Government @relation(fields: [governmentId], references: [id])
+}
+
+model Municipality {
+  id           Int        @id @default(autoincrement())
+  name         String
   governmentId Int
   government   Government @relation(fields: [governmentId], references: [id])
 }
