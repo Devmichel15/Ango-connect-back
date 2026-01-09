@@ -1,5 +1,5 @@
 import express from "express";
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import postRoutes from "./src/routes/postRoutes";
 import governmentRoutes from "./src/routes/governmentRoutes";
@@ -10,7 +10,7 @@ const app = express();
 app.use(cors());
 
 // Middleware to enforce Content-Type for POST and PUT requests
-app.use((req: Request, res: Response, next: Function) => {
+app.use((req: Request, res: Response, next: NextFunction) => {
   if (['POST', 'PUT'].includes(req.method)) {
     const contentType = req.headers['content-type'];
     if (!contentType || !contentType.includes('application/json')) {
@@ -24,20 +24,6 @@ app.use((req: Request, res: Response, next: Function) => {
   next();
 });
 
-// Temporary debug route for JSON inspection (REMOVE AFTER DEBUGGING)
-app.post('/debug-json', express.raw({ type: 'application/json' }), (req: Request, res: Response) => {
-  console.log('Debug JSON - Headers:', JSON.stringify(req.headers, null, 2));
-  const rawBody = req.body.toString();
-  console.log('Debug JSON - Raw body:', rawBody);
-  try {
-    const parsed = JSON.parse(rawBody);
-    res.json({ success: true, parsed, headers: req.headers });
-  } catch (e) {
-    console.error('Debug JSON - Parse error:', e.message);
-    res.json({ success: false, error: e.message, raw: rawBody, headers: req.headers });
-  }
-});
-
 app.use(express.json());
 
 app.get("/", (req: Request, res: Response): void => {
@@ -49,10 +35,9 @@ app.use("/governments", governmentRoutes);
 app.use("/municipalities", municipalityRoutes);
 
 // Global error handler
-app.use((err: any, req: Request, res: Response, next: Function) => {
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   if (err instanceof SyntaxError && err.message.includes('JSON')) {
     console.error('JSON parsing error:', err.message);
-    console.error('Request headers:', JSON.stringify(req.headers, null, 2));
     return res.status(400).json({
       success: false,
       message: 'Invalid JSON syntax',
