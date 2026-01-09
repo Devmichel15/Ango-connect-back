@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { GovernmentService } from "../services/governmentService";
+import { ResponseHelper } from "../lib/responseHelper";
+import { registerGovernmentSchema, loginGovernmentSchema } from "../lib/validationSchemas";
 
 const governmentService = new GovernmentService();
 
@@ -7,7 +9,12 @@ export class GovernmentController {
 
   async register(req: Request, res: Response) {
     try {
-      const { name, email, password } = req.body;
+      const validation = registerGovernmentSchema.safeParse(req.body);
+      if (!validation.success) {
+        return ResponseHelper.error(res, 'Dados inválidos', validation.error.issues.map((e: any) => e.message).join(', '), 400);
+      }
+
+      const { name, email, password } = validation.data;
 
       const government = await governmentService.register({
         name,
@@ -15,43 +22,42 @@ export class GovernmentController {
         password,
       });
 
-      return res.status(201).json(government);
+      return ResponseHelper.success(res, 'Governo cadastrado com sucesso', government, 201);
     } catch (error: any) {
       if (error.message === "Government already exists") {
-        return res.status(400).json({
-          error: "Governo já cadastrado",
-        });
+        return ResponseHelper.error(res, 'Governo já cadastrado', 'GOVERNMENT_EXISTS', 400);
       }
 
-      return res.status(500).json({
-        error: "Erro ao cadastrar governo",
-      });
+      console.error('Erro ao cadastrar governo:', error);
+      return ResponseHelper.error(res, 'Erro interno do servidor', 'INTERNAL_ERROR', 500);
     }
   }
 
   async login(req: Request, res: Response) {
     try {
-      const { email, password } = req.body;
+      const validation = loginGovernmentSchema.safeParse(req.body);
+      if (!validation.success) {
+        return ResponseHelper.error(res, 'Dados inválidos', validation.error.issues.map((e: any) => e.message).join(', '), 400);
+      }
 
-      const result = await governmentService.login({
+      const { email, password } = validation.data;
+
+      const token = await governmentService.login({
         email,
         password,
       });
 
-      return res.status(200).json(result);
+      return ResponseHelper.success(res, 'Login realizado com sucesso', { token });
     } catch (error: any) {
       if (
         error.message === "Government not found" ||
         error.message === "Invalid password"
       ) {
-        return res.status(401).json({
-          error: "Email ou senha inválidos",
-        });
+        return ResponseHelper.error(res, 'Email ou senha inválidos', 'INVALID_CREDENTIALS', 401);
       }
 
-      return res.status(500).json({
-        error: "Erro ao efetuar login",
-      });
+      console.error("Erro interno no login:", error);
+      return ResponseHelper.error(res, 'Erro interno do servidor', 'INTERNAL_ERROR', 500);
     }
   }
 }

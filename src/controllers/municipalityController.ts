@@ -1,22 +1,23 @@
 import type { Request, Response } from "express";
 import { MunicipalityService } from "../services/municipalityService";
+import { ResponseHelper } from "../lib/responseHelper";
+import { createMunicipalitySchema } from "../lib/validationSchemas";
 
 const municipalityService = new MunicipalityService();
 
 export class MunicipalityController {
   async create(req: Request, res: Response) {
     try {
-      const { name } = req.body;
+      const validation = createMunicipalitySchema.safeParse(req.body);
+      if (!validation.success) {
+        return ResponseHelper.error(res, 'Dados inválidos', validation.error.issues.map((e: any) => e.message).join(', '), 400);
+      }
+
+      const { name } = validation.data;
       const governmentId = req.governmentId;
 
       if (!governmentId) {
-        return res.status(401).json({ error: "Não autorizado" });
-      }
-
-      if (!name) {
-        return res
-          .status(400)
-          .json({ error: "Nome do município é obrigatório" });
+        return ResponseHelper.error(res, 'Não autorizado', 'UNAUTHORIZED', 401);
       }
 
       const municipality = await municipalityService.create({
@@ -24,9 +25,10 @@ export class MunicipalityController {
         governmentId,
       });
 
-      return res.status(201).json(municipality);
-    } catch (error) {
-      return res.status(500).json({ error: "Erro ao criar município" });
+      return ResponseHelper.success(res, 'Município criado com sucesso', municipality, 201);
+    } catch (error: any) {
+      console.error('Erro ao criar município:', error);
+      return ResponseHelper.error(res, 'Erro interno do servidor', 'INTERNAL_ERROR', 500);
     }
   }
 
@@ -35,14 +37,15 @@ export class MunicipalityController {
       const governmentId = req.governmentId;
 
       if (!governmentId) {
-        return res.status(401).json({ error: "Não autorizado" });
+        return ResponseHelper.error(res, 'Não autorizado', 'UNAUTHORIZED', 401);
       }
 
       const municipalities = await municipalityService.list(governmentId);
 
-      return res.status(200).json(municipalities);
-    } catch (error) {
-      return res.status(500).json({ error: "Erro ao listar municípios" });
+      return ResponseHelper.success(res, 'Municípios listados com sucesso', municipalities);
+    } catch (error: any) {
+      console.error('Erro ao listar municípios:', error);
+      return ResponseHelper.error(res, 'Erro interno do servidor', 'INTERNAL_ERROR', 500);
     }
   }
 }

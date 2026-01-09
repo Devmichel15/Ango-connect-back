@@ -1,6 +1,6 @@
 import prisma from "../lib/prisma";
 import * as bcrypt from "bcrypt";
-import * as jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 
 export class GovernmentService {
 
@@ -34,38 +34,36 @@ export class GovernmentService {
   }
 
   async login(data: { email: string; password: string }) {
-    const { email, password } = data;
+    try {
+      const { email, password } = data;
 
-    const government = await prisma.government.findUnique({
-      where: { email },
-    });
+      const government = await prisma.government.findUnique({
+        where: { email },
+      });
 
-    if (!government) {
-      throw new Error("Government not found");
+      if (!government) {
+        throw new Error("Government not found");
+      }
+
+      const passwordMatch = await bcrypt.compare(password, government.password);
+
+      if (!passwordMatch) {
+        throw new Error("Invalid password");
+      }
+
+      if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET not configured");
+      }
+
+      const token = jwt.sign(
+        { id: government.id, email: government.email },
+        process.env.JWT_SECRET,
+        { expiresIn: "1d" }
+      );
+
+      return token;
+    } catch (error) {
+      throw error; // Re-throw para o controller
     }
-
-    const passwordMatch = await bcrypt.compare(password, government.password);
-
-    if (!passwordMatch) {
-      throw new Error("Invalid password");
-    }
-
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET not configured");
-    }
-
-    const token = jwt.sign(
-      { governmentId: government.id },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
-    );
-
-    return {
-      id: government.id,
-      name: government.name,
-      email: government.email,
-      createdAt: government.createdAt,
-      token,
-    };
   }
 }
