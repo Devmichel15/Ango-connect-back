@@ -12,17 +12,7 @@ model Government {
   name           String
   password       String
   createdAt      DateTime         @default(now()) // Adicionado para rastrear criação
-  posts          GovernmentPost[] // relacionamento 1:N com GovernmentPost
   municipalities Municipality[]   // relacionamento 1:N com Municipality
-}
-
-model GovernmentPost {
-  id           Int        @id @default(autoincrement())
-  title        String
-  content      String
-  createdAt    DateTime   @default(now())
-  governmentId Int
-  government   Government @relation(fields: [governmentId], references: [id])
 }
 
 model Municipality {

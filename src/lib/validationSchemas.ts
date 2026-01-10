@@ -14,8 +14,3 @@ export const loginGovernmentSchema = z.object({
 export const createMunicipalitySchema = z.object({
   name: z.string().min(1, 'Nome do município é obrigatório'),
 });
-
-export const createPostSchema = z.object({
-  title: z.string().min(1, 'Título é obrigatório'),
-  content: z.string().min(1, 'Conteúdo é obrigatório'),
-});

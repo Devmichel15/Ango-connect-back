@@ -1,7 +1,6 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import cors from "cors";
-import postRoutes from "./src/routes/postRoutes";
 import governmentRoutes from "./src/routes/governmentRoutes";
 import municipalityRoutes from "./src/routes/municipalityRoutes";
 
@@ -30,7 +29,6 @@ app.get("/", (req: Request, res: Response): void => {
   res.status(200).json({ message: "Welcome to Angola Connect API" });
 });
 
-app.use("/posts", postRoutes);
 app.use("/governments", governmentRoutes);
 app.use("/municipalities", municipalityRoutes);
 
