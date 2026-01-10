@@ -32,38 +32,53 @@ export class GovernmentService {
       createdAt: government.createdAt,
     };
   }
+async login(data: { email: string; password: string }) {
+  try {
+    const { email, password } = data;
 
-  async login(data: { email: string; password: string }) {
-    try {
-      const { email, password } = data;
+    // busca usuário no banco
+    const government = await prisma.government.findUnique({
+      where: { email },
+    });
 
-      const government = await prisma.government.findUnique({
-        where: { email },
-      });
-
-      if (!government) {
-        throw new Error("Government not found");
-      }
-
-      const passwordMatch = await bcrypt.compare(password, government.password);
-
-      if (!passwordMatch) {
-        throw new Error("Invalid password");
-      }
-
-      if (!process.env.JWT_SECRET) {
-        throw new Error("JWT_SECRET not configured");
-      }
-
-      const token = jwt.sign(
-        { id: government.id, email: government.email },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-      );
-
-      return token;
-    } catch (error) {
-      throw error; // Re-throw para o controller
+    if (!government) {
+      throw new Error("Government not found");
     }
+
+    // verifica senha
+    const passwordMatch = await bcrypt.compare(password, government.password);
+    if (!passwordMatch) {
+      throw new Error("Invalid password");
+    }
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET not configured");
+    }
+
+    // cria token
+    const token = jwt.sign(
+      {
+        id: government.id,
+        email: government.email,
+         // se você tiver campo role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    // retorna token + dados do usuário (sem a senha!)
+    return {
+      token,
+      user: {
+        id: government.id,
+        name: government.name,
+        email: government.email,
+        
+      },
+    };
+  } catch (error) {
+    throw error;
   }
+}
+
 }
