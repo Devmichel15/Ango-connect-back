@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { GovernmentService } from "../services/governmentService";
 import { ResponseHelper } from "../lib/responseHelper";
-import { registerGovernmentSchema, loginGovernmentSchema } from "../lib/validationSchemas";
+import { createGovernmentSchema, loginGovernmentSchema } from "../lib/validationSchemas";
 
 const governmentService = new GovernmentService();
 
@@ -9,17 +9,18 @@ export class GovernmentController {
 
   async register(req: Request, res: Response) {
     try {
-      const validation = registerGovernmentSchema.safeParse(req.body);
+      const validation = createGovernmentSchema.safeParse(req.body);
       if (!validation.success) {
         return ResponseHelper.error(res, 'Dados inválidos', validation.error.issues.map((e: any) => e.message).join(', '), 400);
       }
 
-      const { name, email, password } = validation.data;
+      const { name, email, province, password } = validation.data;
 
       const government = await governmentService.register({
         name,
         email,
         password,
+        province,
       });
 
       return ResponseHelper.success(res, 'Governo cadastrado com sucesso', government, 201);

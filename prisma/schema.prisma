@@ -10,14 +10,22 @@ model Government {
   id             Int              @id @default(autoincrement())
   email          String           @unique
   name           String
+  province       String           // nome da província
   password       String
-  createdAt      DateTime         @default(now()) // Adicionado para rastrear criação
-  municipalities Municipality[]   // relacionamento 1:N com Municipality
+  createdAt      DateTime         @default(now())
+  municipalities Municipality[]
 }
 
 model Municipality {
   id           Int        @id @default(autoincrement())
   name         String
+
+  username     String     @unique
+  password     String
+
   governmentId Int
   government   Government @relation(fields: [governmentId], references: [id])
+
+  createdAt    DateTime   @default(now())
 }
+

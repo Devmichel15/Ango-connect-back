@@ -4,8 +4,8 @@ import jwt from "jsonwebtoken";
 
 export class GovernmentService {
 
-  async register(data: { name: string; email: string; password: string }) {
-    const { name, email, password } = data;
+  async register(data: { name: string; email: string; password: string, province: string }) {
+    const { name, email, password, province } = data;
 
     const exist = await prisma.government.findUnique({
       where: { email },
@@ -22,6 +22,7 @@ export class GovernmentService {
         name,
         email,
         password: passwordHash,
+        province
       },
     });
 
